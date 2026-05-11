@@ -50,21 +50,21 @@ func ElectionControler(in chan int) {
 
 	// mudar o processo 0 - canal de entrada 3 - para falho (defini mensagem tipo 2 pra isto)
 	temp.tipo = 2
-	chans[1] <- temp
-	fmt.Printf("Controle: mudar o processo 2 para falho\n")
+	chans[2] <- temp
+	fmt.Printf("Controle: mudar o processo 3 para falho\n")
 
 	fmt.Printf("Controle: confirmação %d\n", <-in) // receber e imprimir confirmação
 
 	temp.tipo = 2
-	chans[3] <- temp
-	fmt.Printf("Controle: mudar o processo 0 para falho\n")
+	chans[0] <- temp
+	fmt.Printf("Controle: mudar o processo 1 para falho\n")
 
 	fmt.Printf("Controle: confirmação %d\n", <-in) // receber e imprimir confirmação
 
 	// mudar o processo 1 - canal de entrada 0 - para falho (defini mensagem tipo 2 pra isto)
 
 	temp.tipo = 4
-	chans[2] <- temp
+	chans[1] <- temp
 	fmt.Printf("Controle: iniciar eleição pelo processo 3\n")
 	fmt.Printf("Controle: confirmação %d\n", <-in) // receber e imprimir confirmação
 
@@ -176,10 +176,10 @@ func main() {
 
 	// criar os processo do anel de eleicao
 
-	go ElectionStage(0, chans[3], chans[0], 0) // este é o lider
-	go ElectionStage(1, chans[0], chans[1], 0) // não é lider, é o processo 0
-	go ElectionStage(2, chans[1], chans[2], 0) // não é lider, é o processo 0
-	go ElectionStage(3, chans[2], chans[3], 0) // não é lider, é o processo 0
+	go ElectionStage(0, chans[3], chans[0], 3) // este é o lider
+	go ElectionStage(1, chans[0], chans[1], 3) // não é lider, é o processo 0
+	go ElectionStage(2, chans[1], chans[2], 3) // não é lider, é o processo 0
+	go ElectionStage(3, chans[2], chans[3], 3) // não é lider, é o processo 0
 
 	fmt.Println("\n   Anel de processos criado")
 
