@@ -27,7 +27,7 @@ var (
 	// não podem ser usadas variáveis globais no trabalho além das que foram declaradas acima
 )
 
-func max(arr []int) int {
+func max(arr [6]int) int {
     if len(arr) == 0 {
         panic("array vazio")
     }
@@ -49,6 +49,11 @@ func ElectionControler(in chan int) {
 	// comandos para o anel iniciam aqui (para servir de exemplo)
 
 	// mudar o processo 0 - canal de entrada 3 - para falho (defini mensagem tipo 2 pra isto)
+	temp.tipo = 2
+	chans[1] <- temp
+	fmt.Printf("Controle: mudar o processo 2 para falho\n")
+
+	fmt.Printf("Controle: confirmação %d\n", <-in) // receber e imprimir confirmação
 
 	temp.tipo = 2
 	chans[3] <- temp
@@ -65,9 +70,11 @@ func ElectionControler(in chan int) {
 
 	// matar os outrs processos com mensagens não conhecidas (só pra cosumir a leitura)
 
-	temp.tipo = 4
-	chans[1] <- temp
+	temp.tipo = 7
+	chans[3] <- temp
 	chans[2] <- temp
+	chans[1] <- temp
+	chans[0] <- temp
 
 	fmt.Println("\n   Processo controlador concluído\n")
 }
@@ -88,7 +95,7 @@ func ElectionStage(TaskId int, in chan mensagem, out chan mensagem, leader int) 
 	       	      // no trabalho precisa ser um laço e funcioar até uma mensagem de término
 	
 
-		fmt.Printf("%2d: recebi mensagem %d, [ %d, %d, %d ]\n", TaskId, temp.tipo, temp.corpo[0], temp.corpo[1], temp.corpo[2])
+		fmt.Printf("\n %2d: recebi mensagem %d, [ %d, %d, %d, %d, %d, %d]\n", TaskId, temp.tipo, temp.corpo[0], temp.corpo[1], temp.corpo[2], temp.corpo[3], temp.corpo[4], temp.corpo[5])
 
 		switch temp.tipo {
 		case 2: // Mensagem para falhar
@@ -107,10 +114,11 @@ func ElectionStage(TaskId int, in chan mensagem, out chan mensagem, leader int) 
 			}
 		case 4: // Iniciar eleição
 		{
-			temp.corpo = [6]int
+			temp.corpo = [6]int{}
 			temp.tipo = 5
+			fmt.Printf("%2d iniciando processo de eleição", TaskId)
+			temp.corpo[TaskId] = TaskId
 			out <- temp
-			controle <- 5
 		}
 		case 5: // Mensagem de votação
 			{
@@ -121,22 +129,28 @@ func ElectionStage(TaskId int, in chan mensagem, out chan mensagem, leader int) 
         		actualLeader = max(temp.corpo)
 						temp.tipo = 6
 						temp.corpo = [6]int{actualLeader, 0, 0 ,0 ,0, 0}
-						out <- corpo
-		  		}
+						out <- temp
+		  		}else{
+						temp.corpo[TaskId] = TaskId
+						fmt.Printf("\nProcesso %2d adicionou seu id na votação",TaskId)
+						out <- temp
+					}
 			}
 		}
 		case 6:
 			{
-				if actualLeader == temp.corpo[0]:
+				if actualLeader == temp.corpo[0]{
 					fmt.Printf("Eleição confirmada, %v é o novo lider", actualLeader)
-				else{
+					controle <- -5
+				} else{
 					actualLeader = temp.corpo[0]
 					out <- temp
-					fmt.Printf("Processo %2d atualizou o lider para %v",TaskId, actualLeader)
+					fmt.Printf("\nProcesso %2d atualizou o lider para %v",TaskId, actualLeader)
 
 				}
 			}
-		case 6:
+		case 7:
+			fmt.Printf("\nProcesso %2d encerrado, lider atual %v", TaskId, actualLeader)
 			return 
 		default:
 		{
@@ -148,7 +162,7 @@ func ElectionStage(TaskId int, in chan mensagem, out chan mensagem, leader int) 
 	fmt.Printf("%2d: terminei \n", TaskId)
 }
 
-func contains(arr []int, value int) bool {
+func contains(arr [6]int, value int) bool {
     for _, v := range arr {
         if v == value {
             return true
